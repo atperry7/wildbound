@@ -210,7 +210,9 @@ public final class CompanionTaming {
     /** Small aud/visual cue for a buff toggle: a smoke puff + low chime when quieted, sparkle + bright chime when restored. */
     private static void announceBuffToggle(ServerLevel level, Mob mob, boolean disabled) {
         spawnParticles(level, mob, disabled ? ParticleTypes.SMOKE : ParticleTypes.HAPPY_VILLAGER);
-        SoundEvent sound = disabled ? SoundEvents.AMETHYST_BLOCK_HIT : SoundEvents.AMETHYST_BLOCK_CHIME;
+        SoundEvent sound = disabled
+                ? SoundEvents.AMETHYST_BLOCK.hitSound().orElseThrow().value()
+                : SoundEvents.AMETHYST_BLOCK_CHIME;
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, SoundSource.NEUTRAL,
                 0.7f, disabled ? 0.8f : 1.2f);
     }
