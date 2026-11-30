@@ -27,7 +27,7 @@ mechanics, decisions & trade-offs) and changes in the same commit when behaviour
   capture round-trip) with mock players. Dev-only mod under `src/gametest/` — all-lowercase; a
   `src/gameTest/` spelling works on a case-insensitive Mac but breaks Linux CI. Never ships. Run after any
   framework change and first when porting to a new MC version.
-- Neither covers visual/feel (sheep riding, bat perch) — those still need an in-client pass.
+- Neither covers visual/feel (sheep riding, goat joust, bat perch) — those still need an in-client pass.
 
 ## Build/version facts (don't "fix" these)
 
@@ -54,8 +54,8 @@ Adding a ground/flying/swimming `PathfinderMob`:
    of every kind".
 4. Optional: override sit-pose hooks or `attachGoals` for type-specific goals (fox fetch is the example).
 
-A mob that bypasses goals (bat) or needs behaviour vanilla doesn't expose to goals (rideable sheep) gets
-its own mixin instead.
+A mob that bypasses goals (bat) or needs behaviour vanilla doesn't expose to goals (rideable sheep,
+jousting goat) gets its own mixin instead.
 
 ## Mixins
 

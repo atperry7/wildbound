@@ -1,0 +1,19 @@
+{
+  "parent": "wildbound:menagerie",
+  "display": {
+    "icon": { "id": "minecraft:wheat" },
+    "title": { "text": "Joust Kidding" },
+    "description": { "text": "Wheat for a goat, and a mount that charges on command." },
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "tamed_goat": {
+      "trigger": "wildbound:companion_tamed",
+      "conditions": { "animal_type": "minecraft:goat" }
+    }
+  },
+  "requirements": [
+    ["tamed_goat"]
+  ]
+}

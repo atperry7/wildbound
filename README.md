@@ -8,8 +8,8 @@ items the game already gives you.
 
 - **Platform:** Minecraft Java Edition · Fabric
 - **Minecraft:** 26.4-pre-2 (port branch; re-pin to the 26.4 floor at release) · **Fabric Loader:** 0.20.1+ · **Fabric API** required · **Java:** 25+
-- Install on the **server and the client** — riding the sheep needs the client side; everything else
-  is server-driven and works even for vanilla clients.
+- Install on the **server and the client** — riding the sheep or the goat needs the client side;
+  everything else is server-driven and works even for vanilla clients.
 
 ## Taming
 
@@ -34,24 +34,29 @@ quirks; it never despawns, and it doesn't respawn if it dies, so look after it.
 | Fox | **Fetches dropped items** | Curls up and sleeps |
 | Sheep | **Rideable mount** | — (right-click to ride) |
 | Strider *(new in 1.3.0)* | Fire Resistance I | Stays put |
+| Goat *(new in 1.5.0)* | **Rideable jousting mount** | — (right-click to ride) |
 
 Effects are intentionally the weakest tier, shown only as a HUD icon (no particle swirl), and granted
 while the companion is **following or sitting** within 24 blocks. Sitting is a *parked* buff — plant
 the bee at the mine entrance and work the area without it underfoot.
 
-Three companions give something better than a status effect:
+Four companions give something better than a status effect:
 
 - The **Ocelot** doubles all XP you earn while it's near (a green sparkle marks the bonus landing).
 - The **Fox** gathers for the den — yours, not its. While you chop, mine, or harvest, it darts from
   drop to drop and sends everything to your inventory, heeling only when the area is clean.
 - The **Sheep** carries you, no saddle asked. Steer with movement keys, hold jump to charge a leap
   that clears a two-block ledge, and it paddles gamely across water while ridden.
+- The **Goat** is a jousting mount. Climb on and steer like the sheep, but its jump is a charge: hold
+  jump to fill the bar, then release to lunge forward head-down. The first mob in your path is rammed
+  and sent flying, and counts as your kill. Lower a spear as you charge and the lunge's speed drives
+  it home. Taming makes it as tough as a tamed wolf, and it slowly heals.
 
 ## Controls
 
 - **Tame:** right-click a wild animal with an **amethyst shard**.
-- **Sit / follow:** right-click your companion with an empty hand. (The sheep mounts instead — park
-  it with sneak + right-click.)
+- **Sit / follow:** right-click your companion with an empty hand. (The sheep and the goat mount
+  instead — park them with sneak + right-click.)
 - **Wander / follow:** sneak + right-click with an empty hand. A wandering companion is off duty —
   it roams near where you set it, still yours and won't run off, but grants no passive.
 - **Quiet / restore:** right-click with a **milk bucket** to toggle the passive off or on, for when
@@ -70,13 +75,13 @@ Companions only obey their owner, and tamed animals step out of the food chain e
 wild hunts your companions** — a fox, wolf, or hostile mob won't target your tamed rabbit. And
 **your companions hunt nothing** — a tamed fox, ocelot, or axolotl stays at your side instead of
 chasing wild chickens or fish, so taming a predator calms it. (The frog's tongue is the one playful
-exception — it'll still snap up a nearby slime.)
+exception — it'll still snap up a nearby slime.) The goat rams only where you steer it.
 
 ## Advancements
 
 The first amethyst shard you pick up earns **Wildbound** — the wild has noticed you, and the
 advancement tells you what to do with it. Your first bond opens **A Growing Menagerie**, with a child
-advancement for each of the twelve animals, capped by the challenge **The Wild Knows Your Name** for
+advancement for each of the thirteen animals, capped by the challenge **The Wild Knows Your Name** for
 taming one of every kind. Three small teaching advancements mark your first wander, first
 milk-quiet, and first capture.
 
