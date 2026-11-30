@@ -13,6 +13,7 @@ import com.cadaewen.wildbound.companion.bat.BatCompanion;
 import com.cadaewen.wildbound.companion.bee.BeeCompanion;
 import com.cadaewen.wildbound.companion.fox.FoxCompanion;
 import com.cadaewen.wildbound.companion.frog.FrogCompanion;
+import com.cadaewen.wildbound.companion.goat.GoatCompanion;
 import com.cadaewen.wildbound.companion.ocelot.OcelotCompanion;
 import com.cadaewen.wildbound.companion.panda.PandaCompanion;
 import com.cadaewen.wildbound.companion.rabbit.RabbitCompanion;
@@ -98,5 +99,6 @@ public final class CompanionRegistry {
         register(EntityTypes.OCELOT, new OcelotCompanion());
         register(EntityTypes.SHEEP, new SheepCompanion());
         register(EntityTypes.STRIDER, new StriderCompanion());
+        register(EntityTypes.GOAT, new GoatCompanion());
     }
 }

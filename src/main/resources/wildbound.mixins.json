@@ -6,6 +6,7 @@
 		"AvoidEntityGoalMixin",
 		"BatMixin",
 		"FoxAccessor",
+		"GoatMixin",
 		"MobAccessor",
 		"MobCanAttackMixin",
 		"ServerPlayerExperienceMixin",

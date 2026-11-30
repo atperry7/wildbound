@@ -5,6 +5,7 @@ import com.cadaewen.wildbound.companion.CompanionCapture;
 import com.cadaewen.wildbound.companion.CompanionMode;
 import com.cadaewen.wildbound.companion.CompanionRegistry;
 import com.cadaewen.wildbound.companion.CompanionTaming;
+import com.cadaewen.wildbound.companion.goat.GoatCompanion;
 import com.cadaewen.wildbound.registry.ModComponents;
 import com.cadaewen.wildbound.registry.ModItems;
 
@@ -18,7 +19,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PlayerRideableJumping;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -122,6 +127,83 @@ public final class WildboundGameTests {
 
         helper.succeedWhen(() -> helper.assertTrue(owner.hasEffect(effect),
                 "owner should receive the passive within one refresh interval"));
+    }
+
+    // The goat is a jousting mount (rideable like the sheep, with a charged ram on the jump bar), so it gets
+    // its own tests. The lunge itself is client-authoritative physics; these drive the server half directly:
+    // the mount gesture, the ram window handleStartJump opens, and what the ram may hit.
+
+    @GameTest
+    public void goatMountsOnEmptyHand(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        Mob goat = helper.spawn(EntityTypes.GOAT, SPAWN);
+        CompanionBehavior.tame(goat, owner);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        CompanionTaming.onUseEntity(owner, helper.getLevel(), InteractionHand.MAIN_HAND, goat, null);
+
+        helper.assertTrue(owner.getVehicle() == goat, "an empty-hand right-click by the owner should mount the goat");
+        helper.assertTrue(goat.getControllingPassenger() == owner, "the rider should steer the goat");
+        helper.succeed();
+    }
+
+    // A ridden goat gets clipped by what's aimed at its rider, so taming toughens it the way vanilla toughens
+    // a tamed wolf (10 -> 40 HP). The stats land on the companion's first tick, full health included.
+    @GameTest
+    public void goatTamingAppliesWolfStats(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        Mob goat = helper.spawn(EntityTypes.GOAT, SPAWN);
+        CompanionBehavior.tame(goat, owner);
+
+        helper.runAfterDelay(5, () -> {
+            helper.assertValueEqual(goat.getMaxHealth(), (float) GoatCompanion.TAMED_MAX_HEALTH, "tamed goat max health");
+            helper.assertValueEqual(goat.getHealth(), (float) GoatCompanion.TAMED_MAX_HEALTH, "tamed goat starts at full health");
+            helper.assertValueEqual(goat.getAttributeValue(Attributes.ATTACK_DAMAGE), GoatCompanion.TAMED_ATTACK_DAMAGE,
+                    "tamed goat ram damage");
+            helper.succeed();
+        });
+    }
+
+
+    // tickRidden faces the goat along the rider's yaw (0 = +Z), so the mob one block south is dead ahead.
+    @GameTest(maxTicks = 40)
+    public void riddenGoatRamHitsMobAhead(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        Mob goat = helper.spawn(EntityTypes.GOAT, SPAWN);
+        CompanionBehavior.tame(goat, owner);
+        owner.setYRot(0.0F);
+        owner.startRiding(goat);
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, SPAWN.south());
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN)); // no sunburn, no armor
+        float zombieMaxHealth = zombie.getMaxHealth();
+
+        ((PlayerRideableJumping) goat).handleStartJump(100);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(zombie.getHealth() < zombieMaxHealth, "a released charge should ram the mob ahead");
+            helper.assertTrue(zombie.getLastHurtByMob() == owner, "kill credit and aggro should go to the rider");
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void riddenGoatRamSparesCompanions(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        Mob goat = helper.spawn(EntityTypes.GOAT, SPAWN);
+        CompanionBehavior.tame(goat, owner);
+        owner.setYRot(0.0F);
+        owner.startRiding(goat);
+        Mob rabbit = helper.spawn(EntityTypes.RABBIT, SPAWN.south());
+        rabbit.setNoAi(true);
+        CompanionBehavior.tame(rabbit, owner);
+        float rabbitHealth = rabbit.getHealth();
+
+        ((PlayerRideableJumping) goat).handleStartJump(100);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertValueEqual(rabbit.getHealth(), rabbitHealth, "a ram must never hit a Wildbound companion");
+            helper.succeed();
+        });
     }
 
     @GameTest

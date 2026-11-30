@@ -1,6 +1,6 @@
 # Wildbound — Design (living document)
 
-**Platform:** Java Edition · Fabric · MC **26.3** (compiled against 26.3, the floor) · Mod ID `wildbound`
+**Platform:** Java Edition · Fabric · MC **26.4-pre-2** (port branch; re-pin to the 26.4 floor at release) · Mod ID `wildbound`
 
 A vanilla+ Fabric mod that tames vanilla mobs that have never been tameable before (see Scope for
 what's shipped vs. planned). Each companion grants a low-tier passive bonus to its owner while in
@@ -23,7 +23,7 @@ range — a gentle reward for the bond between player and animal.
 - Respect each animal's vanilla identity (diet, habitat, behaviour).
 - Extensible: adding a companion should require minimal new code and no mixins.
 
-## Companion roster (12)
+## Companion roster (13)
 
 Taming is **universal** — every animal is tamed with an amethyst shard (see Taming). Each animal's
 signature food survives only as its advancement icon (`CompanionType.tamingItem()`).
@@ -42,6 +42,7 @@ signature food survives only as its advancement icon (`CompanionType.tamingItem(
 | Fox | **Item fetch** (non-effect) | Foxes waste nothing — yours collects for you | Sweet Berries |
 | Sheep | **Rideable mount** (non-effect) | The flock's bravest lets you climb on | Apple |
 | Strider | Fire Resistance I | Lava-walkers who feel no burn; that immunity rubs off on you | Warped Fungus |
+| Goat | **Jousting mount** (non-effect) | Goats are born rammers; yours lets you ride the charge | Wheat |
 
 ---
 
@@ -81,13 +82,13 @@ Subclass `CompanionType` and register it in `CompanionRegistry.init()` keyed by 
 | Member | Purpose |
 |---|---|
 | `tamingItem()` | Advancement icon only (taming is universal) |
-| `passiveEffect()` | `Holder<MobEffect>`, or `null` for non-effect perks (ocelot/fox/sheep) |
+| `passiveEffect()` | `Holder<MobEffect>`, or `null` for non-effect perks (ocelot/fox/sheep/goat) |
 | `passiveAmplifier()` / `tamingChanceOneInN()` / `wanderLeashRadius()` | Mutable, config-backed (defaults 0 / 3 / 12) |
 | `followSpeed()` | Follow-goal nav-speed multiplier (default 1.2; fast swimmers override down — axolotl 1.0) |
 | `applyPassiveBonus(ServerPlayer)` | Default grants the status effect |
-| `serverTickBehavior(mob, level, owner, mode)` | Per-tick override; return `true` to cancel vanilla AI (bat) |
+| `serverTickBehavior(mob, level, owner, mode)` | Per-tick override; return `true` to cancel vanilla AI (bat); the goat's toughness ticks here |
 | `attachGoals(mob, goals)` | Type-specific goals (fox fetch) |
-| `onOwnerEmptyHandUse(mob, owner, sneaking)` | Claim the empty-hand gesture before the mode toggle (sheep mount) |
+| `onOwnerEmptyHandUse(mob, owner, sneaking)` | Claim the empty-hand gesture before the mode toggle (sheep, goat mount) |
 | `onStartSitting` / `onSitTick` / `onStopSitting`, `controlsSitMovement()` | Sit-pose hooks (panda sit, armadillo roll, fox sleep, bee fly-down-and-land) |
 | `modeToggleSound(mob)` | Mode-toggle voice; defaults to the mob's own ambient sound |
 
@@ -130,7 +131,9 @@ past the per-mob `wanderLeashRadius()`. The home-point API this version is
 Companions stay out of mob combat in both directions: `MobCanAttackMixin` refuses `canAttack`
 whenever either side is a companion (tamed prey is untargetable; tamed predators acquire no targets
 — no retaliation either, by design), and `AvoidEntityGoalMixin` stops companions fleeing players.
-The frog's tongue is a separate (non-target) path and is left characterful.
+The frog's tongue is a separate (non-target) path and is left characterful. The goat's ram doesn't
+bend this rule: it's the rider's attack (damage credited to the rider, see Non-effect passives), never
+the goat acquiring a target of its own.
 
 ---
 
@@ -151,7 +154,7 @@ despawns — matters most for the bat, an `AmbientCreature`).
 
 | Gesture | Action |
 |---|---|
-| Empty-hand right-click | SIT ↔ FOLLOW (the sheep claims this slot to mount instead) |
+| Empty-hand right-click | SIT ↔ FOLLOW (the sheep and goat claim this slot to mount instead) |
 | Sneak + empty-hand right-click | WANDER ↔ FOLLOW |
 | Milk bucket | Quiet/restore the passive (`BUFF_DISABLED`) |
 | Amethyst cluster | Capture into a bound cluster (see Capture) |
@@ -227,6 +230,32 @@ they refresh the same instance.
   - **Floats on water (ridden only):** no code — vanilla `floatInWaterWhileRidden` is gated on the
     `minecraft:can_float_while_ridden` entity-type tag; we add `minecraft:sheep` to it via a data
     tag (tags merge). A free-roaming companion sheep keeps vanilla water behaviour.
+- **Goat — jousting mount.** Mounts and steers like the sheep: the plain empty-hand right-click climbs
+  on (`onOwnerEmptyHandUse`; sneak-RC still parks it via WANDER), `GoatMixin` mirrors `SheepMixin`'s
+  ridden-control overrides at the goat's own ~0.2 pace, and the goat joins the `can_float_while_ridden`
+  tag. Vanilla calls `tickRidden` on both sides for a player-ridden mob, while the goat's own Brain and
+  goals are off on the server, so its long-jumps and panic never fight the rider.
+  - **Charged ram (the jump bar):** `GoatMixin implements PlayerRideableJumping`, so the rider gets the
+    horse's charge bar with no client code, but release lunges instead of leaping. The controlling client
+    throws the goat forward with a low hop (a full charge carries ~4–5 blocks; airborne, so ground
+    friction doesn't eat it). The server's `handleStartJump` opens a 12-tick ram window with the vanilla
+    head-lower pose (entity events 58/59), and the nearest eligible mob in front of the goat is rammed:
+    damage = `ATTACK_DAMAGE` × charge, knockback = vanilla ram's 2.5 × charge along the goat's facing.
+    One ram per lunge; a 1.5s cooldown is mirrored on both sides (the client won't charge while
+    `getJumpCooldown()` is non-zero; the server ignores an early start).
+  - **Credit goes to the rider:** the damage source is a mob attack with the goat as direct entity and
+    the rider as cause, so rammed kills drop player XP/loot and the mob turns on the rider, not the
+    protected companion.
+  - **Spear synergy is free:** vanilla's `KineticWeapon` (the lowered-spear charge) reads
+    `getRootVehicle().getKnownSpeed()` for a mounted wielder, so the lunge's burst of speed powers a
+    lowered spear with no code of ours.
+  - **Toughness:** a ridden goat gets clipped by arrows and explosions aimed at its rider, so taming
+    raises it to tamed-wolf stats (`GoatCompanion.TAMED_MAX_HEALTH` 40, healing to full once like
+    `Wolf.applyTamingSideEffects`; `TAMED_ATTACK_DAMAGE` 4 for the ram) and gives it the horse's natural
+    regen (1 HP at a 1-in-900 chance per tick, ~45s average), since vanilla goats never heal.
+    `GoatCompanion.tickToughness` is idempotent and runs from both `serverTickBehavior` (unridden) and
+    the server `tickRidden` (ridden; no AI step runs then), so it upgrades earlier-tamed goats and keeps
+    healing under the rider.
 
 ---
 
@@ -292,7 +321,7 @@ teaching advancements hang off the root.
 | *Peace and Quiet* | First milk-quiet | root |
 | *In Safe Hands* | First capture | root |
 | *A Growing Menagerie* | First tame | root |
-| 12 per-animal advancements | Tame that animal | menagerie |
+| 13 per-animal advancements | Tame that animal | menagerie |
 | *The Wild Knows Your Name* (capstone) | Tame one of every kind | menagerie |
 
 **The capstone is a hand-maintained per-animal list** — `wild_knows_your_name.json` enumerates one
@@ -356,18 +385,36 @@ Choices, not tasks. Revisit one only if it annoys in practice.
   are computed by the controlling client), which makes the mod client+server rather than
   server-only — a fine trade for the mechanic it buys, and a future companion needing its own
   client code (a mount, richer combat feedback, whatever the mechanic calls for) can do the same
-  without re-litigating this. `SheepMixin` stays a *common* mixin, not `src/client`: the server also
-  needs the ridden-movement/jump-packet overrides (vanilla `AbstractHorse` is likewise common) — a
+  without re-litigating this; the jousting goat did, on the same path. `SheepMixin` and `GoatMixin` stay
+  *common* mixins, not `src/client`: the server also needs the ridden-movement/jump-packet overrides
+  (vanilla `AbstractHorse` is likewise common), and the goat's ram is decided server-side — a
   client-only mixin would only cover half the picture.
 - **Flicker constants and follow range are not configurable** — they encode correctness (the
   flicker window) and balance, not preference.
+- **No autonomous goat combat (for now).** A bodyguard goat that headbutted hostiles on its own was
+  prototyped and dropped for the rider-driven joust. In-client, the original version died after one
+  headbutt and left the player chasing the fight (it let go of its target after every ram, follow pulled
+  it back, and a 1.2 knockback scattered mobs). A tuned version (tamed-wolf stats, no combat panic, a true
+  3s cooldown) narrowly won headless one-on-one duels but was never played: the joust was chosen as the
+  more fun direction. The per-type combat flags it needed on `MobCanAttackMixin` went with it; companions
+  stay out of mob combat in both directions, and the goat's ram is the rider's attack. Revisit with the
+  hostile-companion phase.
+- **The goat's jump bar is its ram, not a jump** — a ridden goat only steps single blocks, where the
+  sheep leaps two. The charge bar is the one rider input that needs no client code, and the charge is
+  the goat's identity. The lunge's low hop clears small bumps.
+- **The ram hits any mob except companions and owned pets** — hostiles and passives alike (a villager
+  or a cow is the rider's call, like a sword swing); never players, armor stands, Wildbound companions,
+  or anything with an owner (a tamed wolf or horse).
+- **Lunge and ram numbers are set by play-test** — `GoatMixin`'s lunge speed 0.8, ram window 12 ticks,
+  cooldown 30 ticks, knockback 2.5 and the ~0.2 ridden pace felt good and not overpowered in the first
+  in-client pass of the joust. Retune only if one annoys in practice.
 
 ---
 
 ## Scope
 
-**Shipped so far: passive (non-combat) companions only.** Deliberately excluded to keep the vanilla+
-feel:
+**Shipped so far: passive companions only — none fights on its own** (the goat's ram is the rider's
+attack). Deliberately excluded to keep the vanilla+ feel:
 
 - New taming items (vanilla items only; the bound cluster is transport, not taming)
 - Companion breeding and equipment/inventory

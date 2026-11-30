@@ -20,7 +20,8 @@
     "armadillo": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:armadillo" } },
     "ocelot": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:ocelot" } },
     "sheep": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:sheep" } },
-    "strider": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:strider" } }
+    "strider": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:strider" } },
+    "goat": { "trigger": "wildbound:companion_tamed", "conditions": { "animal_type": "minecraft:goat" } }
   },
   "requirements": [
     ["bat"],
@@ -34,6 +35,7 @@
     ["armadillo"],
     ["ocelot"],
     ["sheep"],
-    ["strider"]
+    ["strider"],
+    ["goat"]
   ]
 }

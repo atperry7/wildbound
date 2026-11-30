@@ -1,84 +1,97 @@
 # Wildbound
 
-Some creatures the wild never meant to be tamed — until it heard the hum of amethyst. Wildbound is a
-vanilla+ Fabric mod that lets you bond with passive mobs that have never been tameable before. Each
-companion follows you (or settles where you ask) and grants a gentle passive bonus — a quiet reward
-for the bond between player and animal. No new blocks, no crafting recipes; everything works through
-items the game already gives you.
+Wildbound is a vanilla+ Fabric mod that lets you tame vanilla animals that were never tameable
+before. Each companion follows you and gives you a small passive bonus while it's nearby. It adds no
+new mobs, blocks or crafting recipes: everything uses items the game already has.
 
 - **Platform:** Minecraft Java Edition · Fabric
-- **Minecraft:** 26.3 · **Fabric Loader:** 0.19.5+ · **Fabric API** required · **Java:** 25+
-- Install on the **server and the client** — riding the sheep needs the client side; everything else
-  is server-driven and works even for vanilla clients.
+- **Minecraft:** 26.4-pre-2 (port branch; re-pin to the 26.4 floor at release) · **Fabric Loader:** 0.20.1+ · **Fabric API** required · **Java:** 25+
+- Install on **both server and client**. Riding the sheep or the goat needs the client side;
+  everything else runs on the server and works with vanilla clients.
 
 ## Taming
 
-Every wild heart answers the same call: an **amethyst shard**. Right-click any companion animal while
-holding one — the shard is spent, and the animal either trusts you (hearts) or doesn't yet (smoke —
-try again, it's a 1-in-3 chance by default). A tamed companion keeps its name, its age, and its
-quirks; it never despawns, and it doesn't respawn if it dies, so look after it.
+Right-click an animal while holding an **amethyst shard**. The shard is used up either way. Hearts
+mean the animal is tamed; smoke means try again (a 1-in-3 chance by default).
+
+A tamed companion keeps its name and age, and only obeys its owner. It never despawns, but it
+doesn't come back if it dies.
 
 ## Companions
 
-| Animal | Gift | Sit pose |
+| Animal | Bonus | When sitting |
 |---|---|---|
-| Bat | Night Vision I | Hangs from a ceiling, or perches on the ground |
-| Rabbit | Jump Boost I | Stays put |
-| Frog | Slow Falling I | Stays put |
-| Bee | Haste I | Flies down and lands |
-| Panda | Regeneration I | Sits (vanilla pose) |
-| Armadillo | Resistance I | Rolls into a ball |
-| Axolotl | Night Vision I | Stays put |
-| Turtle | Water Breathing I | Stays put |
-| Ocelot | **XP ×2** | Stays put |
-| Fox | **Fetches dropped items** | Curls up and sleeps |
-| Sheep | **Rideable mount** | — (right-click to ride) |
-| Strider *(new in 1.3.0)* | Fire Resistance I | Stays put |
+| Bat | Night Vision | Hangs from a ceiling or perches on the ground |
+| Rabbit | Jump Boost | Stays put |
+| Frog | Slow Falling | Stays put |
+| Bee | Haste | Lands |
+| Panda | Regeneration | Sits |
+| Armadillo | Resistance | Rolls into a ball |
+| Axolotl | Night Vision | Stays put |
+| Turtle | Water Breathing | Stays put |
+| Strider | Fire Resistance | Stays put |
+| Ocelot | Double XP | Stays put |
+| Fox | Collects nearby dropped items for you | Curls up and sleeps |
+| Sheep | Rideable, no saddle needed | Can't sit (right-click rides it) |
+| Goat *(new in 1.5.0)* | Rideable jousting mount | Can't sit (right-click rides it) |
 
-Effects are intentionally the weakest tier, shown only as a HUD icon (no particle swirl), and granted
-while the companion is **following or sitting** within 24 blocks. Sitting is a *parked* buff — plant
-the bee at the mine entrance and work the area without it underfoot.
+Bonuses are active while a companion is following you or sitting within 24 blocks. Effects are the
+lowest level and show only as a HUD icon, with no particles. A sitting companion keeps its bonus
+active, so you can leave a bee at a mine entrance and work nearby without it getting underfoot.
 
-Three companions give something better than a status effect:
+The last four work differently:
 
-- The **Ocelot** doubles all XP you earn while it's near (a green sparkle marks the bonus landing).
-- The **Fox** gathers for the den — yours, not its. While you chop, mine, or harvest, it darts from
-  drop to drop and sends everything to your inventory, heeling only when the area is clean.
-- The **Sheep** carries you, no saddle asked. Steer with movement keys, hold jump to charge a leap
-  that clears a two-block ledge, and it paddles gamely across water while ridden.
+- **Ocelot:** doubles the XP you earn while it's nearby. A green sparkle shows when the bonus applies.
+- **Fox:** while you chop, mine or harvest, it picks up the drops and sends them to your inventory,
+  then comes back to you once the area is clear.
+- **Sheep:** steer with the movement keys. Hold jump to charge a leap that clears a two-block ledge.
+  It can swim across water while you ride it.
+- **Goat:** steers like the sheep but slower, and only steps up single blocks. Instead of leaping, it
+  charges: hold jump to fill the bar, then let go to lunge forward and ram the first mob in front of
+  it. A fuller charge hits harder. The ram hits any mob except players and tamed animals, and kills
+  count as yours. A lowered spear hits harder during the lunge. Taming makes the goat as tough as a
+  tamed wolf, and it slowly heals.
+
+Wild mobs ignore your companions, and your companions leave wild prey alone: a tamed fox, ocelot or
+axolotl stays with you instead of chasing chickens or fish. The frog is the one exception and still
+eats nearby slimes. The goat only rams when you charge it.
+
+More companions are planned.
 
 ## Controls
 
-- **Tame:** right-click a wild animal with an **amethyst shard**.
-- **Sit / follow:** right-click your companion with an empty hand. (The sheep mounts instead — park
-  it with sneak + right-click.)
-- **Wander / follow:** sneak + right-click with an empty hand. A wandering companion is off duty —
-  it roams near where you set it, still yours and won't run off, but grants no passive.
-- **Quiet / restore:** right-click with a **milk bucket** to toggle the passive off or on, for when
-  an effect is in your way.
-- **Capture:** right-click your companion with an **amethyst cluster** to fold it into the crystal —
-  a **bound cluster** you can carry, chest, or ender-chest. Right-click a surface to release it; the
-  crystal spends itself, and your companion steps out exactly as it went in. Made for long elytra
-  trips and pets that would otherwise be stranded in unloaded chunks. (If you die holding it, it's
-  gone with you — an ender chest is the safe place for a bound friend.)
+Use an empty hand unless noted otherwise:
 
-Every toggle answers with a puff of dust in the new mode's colour — **white = sit, purple = wander,
-gold = follow** — and the companion's own voice: the sheep baas, the frog croaks, the turtle keeps
-its silence.
+- **Right-click:** sit/follow. A sitting companion stays put, and its bonus stays active.
+  Right-clicking the sheep or the goat rides it instead.
+- **Sneak + right-click:** wander/follow. A wandering companion roams near where you left it but
+  gives no bonus.
+- **Right-click with a milk bucket:** pause or resume the bonus.
 
-Companions only obey their owner, and tamed animals step out of the food chain entirely. **Nothing
-wild hunts your companions** — a fox, wolf, or hostile mob won't target your tamed rabbit. And
-**your companions hunt nothing** — a tamed fox, ocelot, or axolotl stays at your side instead of
-chasing wild chickens or fish, so taming a predator calms it. (The frog's tongue is the one playful
-exception — it'll still snap up a nearby slime.)
+Each command shows a coloured puff (white = sit, purple = wander, gold = follow) and plays the
+animal's own sound.
+
+## Bound Cluster
+
+Right-click your companion with an **amethyst cluster** to store it in a **bound cluster**. Use it
+for elytra flights, ocean crossings or moving to a new base. Right-click a block to release your
+companion: the cluster is used up, and the companion comes out exactly as it went in.
+
+A bound cluster can go in chests and ender chests, and survives logging out. If you lose the
+cluster, you lose the companion inside, including by dying while carrying it.
+
+## Configuration
+
+Per-animal settings are in `config/wildbound.json` (created on first launch). For each companion you
+can turn taming on or off (companions you already have stay), and set its taming odds, effect level
+and wander radius.
 
 ## Advancements
 
-The first amethyst shard you pick up earns **Wildbound** — the wild has noticed you, and the
-advancement tells you what to do with it. Your first bond opens **A Growing Menagerie**, with a child
-advancement for each of the twelve animals, capped by the challenge **The Wild Knows Your Name** for
-taming one of every kind. Three small teaching advancements mark your first wander, first
-milk-quiet, and first capture.
+Picking up your first amethyst shard earns **Wildbound**, which explains what to do with it. Your
+first tame opens **A Growing Menagerie**, with an advancement for each of the thirteen animals. The
+challenge **The Wild Knows Your Name** is for taming one of every kind. Three smaller advancements
+mark your first wander, first milk pause and first capture.
 
 ## Building
 
