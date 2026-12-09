@@ -5,7 +5,7 @@ before. Each companion follows you and gives you a small passive bonus while it'
 new mobs, blocks or crafting recipes: everything uses items the game already has.
 
 - **Platform:** Minecraft Java Edition · Fabric
-- **Minecraft:** 26.4-pre-2 (port branch; re-pin to the 26.4 floor at release) · **Fabric Loader:** 0.20.1+ · **Fabric API** required · **Java:** 25+
+- **Minecraft:** 26.4 · **Fabric Loader:** 0.20.1+ · **Fabric API** required · **Java:** 25+
 - Install on **both server and client**. Riding the sheep or the goat needs the client side;
   everything else runs on the server and works with vanilla clients.
 
